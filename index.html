@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Literacy Workshop - workshop-ai-features</title>
+    <style>
+        /* CSS Reset and Variables */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 0.5rem;
+            --shadow: 0 1px 3px rgba(0,0,0,0.12);
+            --font-mono: 'Courier New', monospace;
+        }
+
+        [data-theme="dark"] {
+            --primary: #60a5fa;
+            --primary-dark: #3b82f6;
+            --bg: #0f172a;
+            --bg-secondary: #1e293b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            transition: background 0.2s;
+        }
+
+        nav a:hover, nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* Components */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .card h3 {
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Forms */
+        input, textarea, select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 200px;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        /* Session Cards */
+        .session-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .session-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .session-detail {
+            display: none;
+        }
+
+        .session-detail.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Accordion */
+        details {
+            margin-bottom: 1rem;
+        }
+
+        summary {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        summary:hover {
+            background: var(--border);
+        }
+
+        details[open] summary {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .details-content {
+            padding: 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-bottom-left-radius: var(--radius);
+            border-bottom-right-radius: var(--radius);
+        }
+
+        /* Slides */
+        .slide-container {
+            position: relative;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 3rem;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-container.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            border-radius: 0;
+            padding: 5rem;
+        }
+
+        .slide-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        /* Control Panel */
+        .control-section {
+            margin-bottom: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: -2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .json-editor {
+            position: relative;
+        }
+
+        .json-valid {
+            border-color: var(--success);
+        }
+
+        .json-invalid {
+            border-color: var(--danger);
+        }
+
+        .diff-preview {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .flex {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .flex-between {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        /* Dark mode toggle */
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .slide-container {
+                page-break-after: always;
+                min-height: 100vh;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            nav a {
+                display: block;
+                width: 100%;
+            }
+        }
+
+        /* Dev Mode Indicator */
+        .dev-banner {
+            background: var(--warning);
+            color: black;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Search */
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-result {
+            padding: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            background: yellow;
+            color: black;
+            padding: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Dev Mode Banner -->
+    <div id="devBanner" class="dev-banner hidden">
+        🚧 DEV MODE ACTIVE - Changes are local only
+    </div>
+
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="nav-links">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#sessions" class="nav-link">Sessions</a>
+                <a href="#faq" class="nav-link">FAQ</a>
+                <a href="#slides" class="nav-link">Slides</a>
+                <a href="#resources" class="nav-link">Resources</a>
+                <a href="#definitions" class="nav-link">Definitions</a>
+                <a href="#control" class="nav-link" id="controlLink">Control</a>
+            </div>
+            <div class="flex">
+                <a
+                    class="btn"
+                    href="https://catalog.cs4md.com/courses/ai-for-educators-part-1---fall-2025--001"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >AI for Educators Course</a>
+                <button class="theme-toggle" id="themeToggle">🌙</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div id="content">
+            <!-- Dynamic content will be rendered here -->
+        </div>
+    </main>
+
+    <script>
+        // ===== DEFAULT DATA =====
+        const CONFIG_DEFAULT = {
+            repo_url: "https://github.com/USERNAME/REPO",
+            default_route: "#home",
+            theme: "auto",
+            dev_mode: false,
+            feature_flags: {
+                control_commit_ui: false,
+                json_patch_ui: true,
+                prompt_builder: true
+            },
+            paths: {
+                data_url: "site.data.json",
+                prompts_url: "site.prompts.json"
+            },
+            github: {
+                owner: "USERNAME",
+                repo: "REPO",
+                branch: "main",
+                data_path: "site.data.json",
+                config_path: "site.config.json",
+                prompts_path: "site.prompts.json"
+            }
+        };
+
+        const DATA_DEFAULT = {
+            site: {
+                title: "AI Literacy with workshop-ai-features — 4-Week Workshop",
+                format: "4 sessions × 2 hours | Wednesdays 6:30 PM – 8:30 PM",
+                schedule: "October 8, 15, 22, 29, 2024",
+                disclaimer: "⚠️ IMPORTANT DISCLAIMER: This workshop and the workshop-ai-features tool are not endorsed by or affiliated with the State of Maryland. This is a draft educational resource that may change. Participants should verify any information independently.",
+                audience: "Professionals → K–12 educators ←",
+            outcomes: [
+                "Use workshop-ai-features responsibly",
+                "Write effective prompts",
+                "Ground answers with citations",
+                "Standardize outputs with templates",
+                "Deliver a capstone project"
+            ]
+        },
+        definitions: [
+            {
+                term: "AI literacy",
+                definition: "The ability to understand, evaluate, and responsibly use AI-powered tools in teaching and learning contexts."
+            },
+            {
+                term: "Prompt engineering",
+                definition: "Crafting clear, structured instructions that guide an AI system to produce useful, accurate, and safe responses."
+            },
+            {
+                term: "Grounding",
+                definition: "Connecting AI-generated answers to verified sources or course materials so learners can trace where information comes from."
+            },
+            {
+                term: "Model",
+                definition: "An AI system trained on large datasets that can generate text, code, or other outputs based on the prompts it receives."
+            },
+            {
+                term: "Responsible use",
+                definition: "Applying district or institutional guidelines to ensure privacy, equity, transparency, and student safety when using AI tools."
+            },
+            {
+                term: "Tool",
+                definition: "A reusable workflow or integration packaged inside the platform—such as a rubric generator or dataset lookup—that educators can launch directly from the workspace."
+            },
+            {
+                term: "MCP server",
+                definition: "A Model Context Protocol server that exposes external systems—databases, knowledge bases, or APIs—as safe, permissioned tools the AI can call during a session."
+            },
+            {
+                term: "Top-k",
+                definition: "A generation parameter that limits the model to sampling from only the k most probable next tokens, trading diversity for focus."
+            },
+            {
+                term: "Top-p",
+                definition: "Also called nucleus sampling; the model chooses from the smallest set of tokens whose cumulative probability exceeds p, balancing creativity and coherence."
+            },
+            {
+                term: "Temperature",
+                definition: "Controls randomness when the model picks tokens: higher values increase variability, lower values make answers more deterministic."
+            },
+            {
+                term: "Context window",
+                definition: "The maximum number of tokens (roughly words and punctuation) the model can consider at once when generating a response."
+            },
+            {
+                term: "Prompt template",
+                definition: "A structured document with variables (e.g., {{lesson_goal}}) that lets educators reuse consistent AI instructions across classes."
+            },
+            {
+                term: "System prompt",
+                definition: "Guidance sent to the AI before any user input that sets tone, role, and boundaries—like telling it to answer as a helpful instructional coach."
+            },
+            {
+                term: "Safety filters",
+                definition: "Automated checks that block or flag outputs containing prohibited content, helping districts meet policy and compliance requirements."
+            },
+            {
+                term: "Grounded citation",
+                definition: "A link or reference that shows the exact knowledge base or document excerpt the AI used, ensuring transparency for educators and families."
+            },
+            {
+                term: "Knowledge base",
+                definition: "An indexed collection of local documents—curriculum guides, district policies, lesson plans—that the AI can reference to stay aligned with your context."
+            },
+            {
+                term: "Fine-tuning",
+                definition: "Retraining a base model on district- or subject-specific examples so its responses better match local curriculum and tone."
+            },
+            {
+                term: "Token",
+                definition: "The model’s basic unit of text (word pieces or characters). Token counts affect cost and stay within the context window limits."
+            },
+            {
+                term: "Inference",
+                definition: "The process of running a trained model to generate an answer in real time, based on your prompt and settings."
+            },
+            {
+                term: "Latency",
+                definition: "How long it takes for the AI to return a response after you submit a prompt—important for live classroom use."
+            },
+            {
+                term: "Evaluation rubric",
+                definition: "A scored checklist used to judge AI outputs—often part of model comparison or safety reviews."
+            },
+            {
+                term: "Alignment",
+                definition: "Ensuring AI behavior matches institutional values, legal requirements, and educator expectations."
+            }
+        ],
+        sessions: [
+                {
+                    id: "week-1",
+                    title: "Orientation, Safety & First Prompts",
+                    date: "October 8, 2024",
+                    goals: [
+                        "Navigate workshop-ai-features interface",
+                        "Understand privacy and roles",
+                        "Write first structured prompt"
+                    ],
+                    agenda: [
+                        "Why workshop-ai-features (15 min)",
+                        "Interface tour (25 min)",
+                        "Safety & roles (15 min)",
+                        "Prompting basics (25 min)",
+                        "Hands-on practice (50 min)",
+                        "Wrap-up (10 min)"
+                    ],
+                    exit_ticket: "Post one reflection about verification"
+                },
+                {
+                    id: "week-2",
+                    title: "Structured Prompting & Reliability",
+                    date: "October 15, 2024",
+                    goals: ["Master prompt structure", "Build verification habits", "Create reusable prompt templates"],
+                    agenda: [
+                        "Review & Q&A from Week 1 (15 min)",
+                        "Advanced prompting techniques (30 min)",
+                        "Group work: Prompt peer review (25 min)",
+                        "Hands-on: Building templates (40 min)",
+                        "Share & discuss templates (10 min)"
+                    ],
+                    group_work: "Partner with someone from a different department. Review each other's prompts from Week 1 and suggest improvements using this week's techniques.",
+                    exit_ticket: "Share one prompt template you created and explain when you'd use it"
+                },
+                {
+                    id: "week-3",
+                    title: "Grounding with Knowledge Library",
+                    date: "October 22, 2024",
+                    goals: ["Use RAG effectively", "Validate citations", "Build a personal knowledge library"],
+                    agenda: [
+                        "Week 2 recap & RAG introduction (20 min)",
+                        "Knowledge Library setup (25 min)",
+                        "Group work: Document sharing exercise (30 min)",
+                        "Citation validation practice (35 min)",
+                        "Troubleshooting & Q&A (10 min)"
+                    ],
+                    group_work: "Form groups of 3-4. Each person brings a work-relevant document. Upload to Knowledge Library and create grounded responses to each other's questions.",
+                    exit_ticket: "Demonstrate one grounded response with proper citations and explain how you verified the information"
+                },
+                {
+                    id: "week-4",
+                    title: "Templates & Guardrails",
+                    date: "October 29, 2024",
+                    goals: ["Create reusable templates", "Implement guardrails", "Plan ongoing AI use"],
+                    agenda: [
+                        "Week 3 review & template showcase (20 min)",
+                        "Guardrails and safety measures (25 min)",
+                        "Group work: Template collaboration (35 min)",
+                        "Testing and refinement (30 min)",
+                        "Action planning & next steps (10 min)"
+                    ],
+                    group_work: "Work in pairs to create one 'master template' by combining your individual templates. Test each other's templates and provide feedback.",
+                    exit_ticket: "Share your refined template and describe your plan for using AI tools in your work over the next month"
+                },
+            ],
+            faq_by_week: {
+                "week-1": [
+                    { q: "Where do I save prompts?", a: "Use Saved Prompts in the workspace to save and reuse your favorite prompts." },
+                    { q: "What if I make a mistake during the session?", a: "No worries! This is a learning environment. Feel free to ask questions and experiment." },
+                    { q: "Can I use workshop-ai-features for work projects right away?", a: "We recommend completing all sessions first to understand best practices and safety guidelines." },
+                    { q: "How do I access the workshop materials?", a: "All materials will be shared via this website and any handouts during the session." },
+                    { q: "What should I bring to the session?", a: "Just bring a laptop and willingness to learn! We'll provide all the resources." }
+                ],
+                "week-2": [
+                    { q: "How do I know if my prompt is well-structured?", a: "A good prompt has clear context, specific instructions, desired format, and examples when helpful." },
+                    { q: "What's the difference between a prompt and a template?", a: "A prompt is a single request; a template is a reusable structure you can fill in with different content." },
+                    { q: "How can I make my AI responses more reliable?", a: "Use specific language, provide context, ask for step-by-step reasoning, and always verify outputs." },
+                    { q: "Should I always use the same prompting style?", a: "No! Different tasks require different approaches. We'll cover various techniques in this session." }
+                ],
+                "week-3": [
+                    { q: "What is RAG and why should I use it?", a: "RAG (Retrieval-Augmented Generation) helps AI give more accurate answers by referencing specific documents you provide." },
+                    { q: "How do I upload documents to the Knowledge Library?", a: "Use the Knowledge section in the workspace to upload PDFs, text files, and other documents." },
+                    { q: "How do I know if the AI is actually using my documents?", a: "Look for citations in the response. Always verify that citations are accurate and relevant." },
+                    { q: "Can I use confidential documents?", a: "Only upload documents you're authorized to share. When in doubt, ask your supervisor first." },
+                    { q: "What file types are supported?", a: "Common formats include PDF, Word docs, text files, and web pages. Check the upload interface for the complete list." }
+                ],
+                "week-4": [
+                    { q: "What makes a good template?", a: "Good templates are clear, reusable, include helpful examples, and specify the desired output format." },
+                    { q: "How do guardrails work?", a: "Guardrails are safety measures that help prevent inappropriate or harmful outputs from AI systems." },
+                    { q: "Can I modify templates after creating them?", a: "Yes! Templates should evolve. Update them based on what works and what doesn't." },
+                    { q: "How do I share templates with my team?", a: "Use the sharing features in the workspace, or export templates as files to share manually." },
+                    { q: "What happens after the workshop ends?", a: "You'll have continued access to your workspace and all materials. Consider forming practice groups with fellow participants!" }
+                ]
+            },
+            saved_prompts: [
+                {
+                    title: "Safety Preface",
+                    code: "SYSTEM GOALS:\n- Provide accurate information\n- Cite sources when available\n- Flag uncertainty"
+                }
+            ],
+            checklists: {
+                facilitator: ["Prepare materials", "Test environment", "Review agenda"],
+                enhancements: ["Add interactive demos", "Include peer review"],
+                removed: []
+            }
+        };
+
+        const PROMPTS_DEFAULT = {
+            llm_update_spec: {
+                format: "JSON_PATCH_ID_AWARE",
+                notes: [
+                    "Output JSON with keys: file, ops",
+                    "Use ops[].op in {add, remove, replace}",
+                    "Use ops[].path_by_id for stability",
+                    "Values must be valid JSON"
+                ]
+            },
+            prompt_update_agenda: "Add agenda item to WEEK_ID...",
+            prompt_replace_goal: "Replace goal N in WEEK_ID...",
+            prompt_add_faq: "Add FAQ to WEEK_ID..."
+        };
+
+        // ===== GLOBAL STATE =====
+        let CONFIG = {};
+        let DATA = {};
+        let PROMPTS = {};
+        let currentRoute = '';
+        let devMode = false;
+        let slideIndex = 0;
+
+        // ===== UTILITY FUNCTIONS =====
+        const qs = (s) => document.querySelector(s);
+        const qsa = (s) => document.querySelectorAll(s);
+        const on = (el, evt, fn) => el?.addEventListener(evt, fn);
+
+        // Load JSON with fallback
+        async function loadJSON(url, fallback = {}) {
+            try {
+                const response = await fetch(url, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (e) {
+                console.log(`Failed to load ${url}, using fallback`, e);
+                return fallback;
+            }
+        }
+
+        // Save to localStorage
+        function saveLocal(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.error('Failed to save to localStorage', e);
+            }
+        }
+
+        // Load from localStorage
+        function loadLocal(key, fallback = null) {
+            try {
+                const item = localStorage.getItem(key);
+                return item ? JSON.parse(item) : fallback;
+            } catch (e) {
+                console.error('Failed to load from localStorage', e);
+                return fallback;
+            }
+        }
+
+        // Download JSON file
+        function downloadJSON(data, filename) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Copy to clipboard
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                console.error('Failed to copy', e);
+                return false;
+            }
+        }
+
+        // Validate JSON
+        function validateJSON(text) {
+            try {
+                JSON.parse(text);
+                return { valid: true };
+            } catch (e) {
+                return { valid: false, error: e.message };
+            }
+        }
+
+        // Pretty print JSON
+        function prettyJSON(obj) {
+            return JSON.stringify(obj, null, 2);
+        }
+
+        // ===== JSON PATCH IMPLEMENTATION =====
+        
+        // Resolve ID-aware path to JSON Pointer
+        function resolveByIdPath(pathById, data) {
+            // Parse path_by_id like: sessions[id=week-3]/agenda/-
+            const parts = pathById.split('/');
+            let pointer = '';
+            let current = data;
+
+            for (let part of parts) {
+                if (part === '-') {
+                    pointer += '/-';
+                } else if (part.includes('[') && part.includes(']')) {
+                    // Handle array[id=value] or object[key]
+                    const match = part.match(/^([^[]+)\[([^=]+)(?:=(.+))?\]$/);
+                    if (match) {
+                        const [, field, key, value] = match;
+                        
+                        if (value) {
+                            // Array lookup by id
+                            if (Array.isArray(current[field])) {
+                                const index = current[field].findIndex(item => item.id === value);
+                                if (index === -1) throw new Error(`No element with id="${value}" in ${field}`);
+                                pointer += `/${field}/${index}`;
+                                current = current[field][index];
+                            }
+                        } else {
+                            // Object key lookup
+                            pointer += `/${field}/${key}`;
+                            current = current[field]?.[key];
+                        }
+                    }
+                } else {
+                    pointer += `/${part}`;
+                    current = current?.[part];
+                }
+            }
+
+            return pointer;
+        }
+
+        // Apply JSON Patch operations
+        function applyJsonPatch(obj, ops) {
+            const result = JSON.parse(JSON.stringify(obj)); // Deep clone
+
+            for (let op of ops) {
+                let path = op.path;
+                
+                // Convert path_by_id if present
+                if (op.path_by_id) {
+                    path = resolveByIdPath(op.path_by_id, result);
+                }
+
+                const parts = path.split('/').filter(p => p !== '');
+                
+                if (op.op === 'add') {
+                    let target = result;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        if (parts[i] === '-') {
+                            // Shouldn't happen in middle
+                            throw new Error('Invalid path');
+                        }
+                        target = target[parts[i]];
+                    }
+                    
+                    const lastPart = parts[parts.length - 1];
+                    if (lastPart === '-' && Array.isArray(target)) {
+                        target.push(op.value);
+                    } else if (Array.isArray(target)) {
+                        target.splice(parseInt(lastPart), 0, op.value);
+                    } else {
+                        target[lastPart] = op.value;
+                    }
+                } else if (op.op === 'replace') {
+                    let target = result;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        target = target[parts[i]];
+                    }
+                    target[parts[parts.length - 1]] = op.value;
+                } else if (op.op === 'remove') {
+                    let target = result;
+                    for (let i = 0; i < parts.length - 1; i++) {
+                        target = target[parts[i]];
+                    }
+                    const lastPart = parts[parts.length - 1];
+                    if (Array.isArray(target)) {
+                        target.splice(parseInt(lastPart), 1);
+                    } else {
+                        delete target[lastPart];
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        // ===== ROUTING =====
+        function router() {
+            currentRoute = location.hash || CONFIG.default_route || '#home';
+            updateNav();
+            render();
+        }
+
+        function updateNav() {
+            qsa('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.href.endsWith(currentRoute.split('/')[0]));
+            });
+        }
+
+        // ===== RENDER FUNCTIONS =====
+        function render() {
+            const content = qs('#content');
+            const route = currentRoute.split('/')[0];
+            const param = currentRoute.split('/')[1];
+
+            // Hide control link unless in dev mode or ?dev=1
+            const controlLink = qs('#controlLink');
+            if (controlLink) {
+                controlLink.style.display = (devMode || CONFIG.dev_mode) ? 'inline-block' : 'none';
+            }
+
+            switch (route) {
+                case '#home':
+                    renderHome(content);
+                    break;
+                case '#sessions':
+                    renderSessions(content, param);
+                    break;
+                case '#faq':
+                    renderFAQ(content);
+                    break;
+                case '#slides':
+                    renderSlides(content);
+                    break;
+                case '#resources':
+                    renderResources(content);
+                    break;
+                case '#definitions':
+                    renderDefinitions(content);
+                    break;
+                case '#control':
+                    if (devMode || CONFIG.dev_mode) {
+                        renderControl(content);
+                    } else {
+                        content.innerHTML = '<h1>Access Denied</h1><p>Control panel requires dev mode.</p>';
+                    }
+                    break;
+                default:
+                    renderHome(content);
+            }
+        }
+
+        function renderHome(container) {
+            const site = DATA.site || {};
+            container.innerHTML = `
+                <div class="card">
+                    <h1>${site.title || 'Workshop'}</h1>
+                    <p class="text-muted mb-2">${site.format || ''}</p>
+                    <p class="text-muted mb-2"><strong>Schedule:</strong> ${site.schedule || ''}</p>
+                    <p><strong>Audience:</strong> ${site.audience || ''}</p>
+                    
+                    ${site.disclaimer ? `
+                        <div class="card mt-3" style="background: #fef3c7; border-color: #f59e0b; color: #92400e;">
+                            <p style="margin: 0; font-size: 0.9em;"><strong>${site.disclaimer}</strong></p>
+                        </div>
+                    ` : ''}
+                    
+                    <h3 class="mt-3">Learning Outcomes</h3>
+                    <ul>
+                        ${(site.outcomes || []).map(o => `<li>${o}</li>`).join('')}
+                    </ul>
+
+                    <div class="mt-3">
+                        <a href="#sessions" class="btn">View Sessions →</a>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search sessions and FAQs..." />
+                    <div id="searchResults" class="mt-2"></div>
+                </div>
+            `;
+
+            // Search functionality
+            const searchInput = qs('#searchInput');
+            const searchResults = qs('#searchResults');
+            
+            on(searchInput, 'input', (e) => {
+                const query = e.target.value.toLowerCase();
+                if (query.length < 2) {
+                    searchResults.innerHTML = '';
+                    return;
+                }
+
+                const results = [];
+                
+                // Search sessions
+                DATA.sessions?.forEach(session => {
+                    if (session.title?.toLowerCase().includes(query) ||
+                        session.goals?.some(g => g.toLowerCase().includes(query)) ||
+                        session.agenda?.some(a => a.toLowerCase().includes(query))) {
+                        results.push({
+                            type: 'session',
+                            title: session.title,
+                            link: `#sessions/${session.id}`,
+                            context: session.goals?.[0] || ''
+                        });
+                    }
+                });
+
+                // Search FAQs
+                Object.entries(DATA.faq_by_week || {}).forEach(([week, faqs]) => {
+                    faqs?.forEach(faq => {
+                        if (faq.q?.toLowerCase().includes(query) ||
+                            faq.a?.toLowerCase().includes(query)) {
+                            results.push({
+                                type: 'faq',
+                                title: faq.q,
+                                link: '#faq',
+                                context: faq.a?.substring(0, 100) + '...'
+                            });
+                        }
+                    });
+                });
+
+                searchResults.innerHTML = results.length > 0 ? results.map(r => `
+                    <div class="search-result">
+                        <span class="badge">${r.type}</span>
+                        <a href="${r.link}">${r.title}</a>
+                        <p class="text-muted">${r.context}</p>
+                    </div>
+                `).join('') : '<p class="text-muted">No results found</p>';
+            });
+        }
+
+        function renderSessions(container, weekId) {
+            if (weekId) {
+                // Show specific session
+                const session = DATA.sessions?.find(s => s.id === weekId);
+                if (session) {
+                    container.innerHTML = `
+                        <div class="card">
+                            <a href="#sessions" class="text-muted">← All Sessions</a>
+                            <h1 class="mt-2">${session.title}</h1>
+                            <span class="badge">${session.id}</span>
+                            ${session.date ? `<span class="badge" style="background: var(--success); margin-left: 0.5rem;">${session.date}</span>` : ''}
+                            
+                            <h3 class="mt-3">Learning Goals</h3>
+                            <ul>
+                                ${(session.goals || []).map(g => `<li>${g}</li>`).join('')}
+                            </ul>
+
+                            <h3 class="mt-3">Agenda</h3>
+                            <ol>
+                                ${(session.agenda || []).map(a => `<li>${a}</li>`).join('')}
+                            </ol>
+
+                            ${session.group_work ? `
+                                <div class="card mt-3" style="background: #f0f9ff; border-color: #0ea5e9;">
+                                    <h4 style="color: #0ea5e9;">👥 Group Work Activity</h4>
+                                    <p>${session.group_work}</p>
+                                </div>
+                            ` : ''}
+
+                            ${session.exit_ticket ? `
+                                <div class="card mt-3" style="background: #fef3c7; border-color: #f59e0b;">
+                                    <h4 style="color: #92400e;">🎫 Exit Ticket</h4>
+                                    <p>${session.exit_ticket}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+            } else {
+                // Show all sessions
+                container.innerHTML = `
+                    <h1>Workshop Sessions</h1>
+                    <div class="grid grid-2">
+                        ${(DATA.sessions || []).map(s => `
+                            <div class="card session-card" onclick="location.hash='#sessions/${s.id}'">
+                                <h3>${s.title}</h3>
+                                <div class="mb-2">
+                                    <span class="badge">${s.id}</span>
+                                    ${s.date ? `<span class="badge" style="background: var(--success); margin-left: 0.5rem;">${s.date}</span>` : ''}
+                                </div>
+                                <p class="text-muted mt-2">${(s.goals || [])[0] || ''}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function renderFAQ(container) {
+            container.innerHTML = `
+                <h1>Frequently Asked Questions</h1>
+                ${Object.entries(DATA.faq_by_week || {}).map(([week, faqs]) => 
+                    faqs?.length > 0 ? `
+                        <details class="mt-3">
+                            <summary>${week.replace('-', ' ').toUpperCase()}</summary>
+                            <div class="details-content">
+                                ${faqs.map(faq => `
+                                    <div class="mb-2">
+                                        <strong>Q: ${faq.q}</strong>
+                                        <p>A: ${faq.a}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </details>
+                    ` : ''
+                ).join('')}
+            `;
+        }
+
+        function renderSlides(container) {
+            const sessions = DATA.sessions || [];
+            const currentSlide = sessions[slideIndex] || {};
+            
+            container.innerHTML = `
+                <div class="slide-container" id="slideContainer">
+                    <h1>${currentSlide.title || 'Slide'}</h1>
+                    <span class="badge">${currentSlide.id || ''}</span>
+                    
+                    <div class="mt-3">
+                        <h3>Goals</h3>
+                        <ul>
+                            ${(currentSlide.goals || []).map(g => `<li>${g}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="slide-controls no-print">
+                        <button class="btn" onclick="prevSlide()">← Previous</button>
+                        <span>${slideIndex + 1} / ${sessions.length}</span>
+                        <button class="btn" onclick="nextSlide()">Next →</button>
+                    </div>
+
+                    <div class="mt-2 no-print">
+                        <button class="btn btn-secondary" onclick="toggleFullscreen()">Fullscreen (F)</button>
+                        <button class="btn btn-secondary" onclick="window.print()">Print</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResources(container) {
+            container.innerHTML = `
+                <h1>Resources</h1>
+                <div class="card">
+                    <h3>Saved Prompts</h3>
+                    ${(DATA.saved_prompts || []).map(sp => `
+                        <details class="mt-2">
+                            <summary>${sp.title}</summary>
+                            <div class="details-content">
+                                <pre>${sp.code}</pre>
+                                <button class="btn mt-2" onclick="copyToClipboard(\`${sp.code.replace(/`/g, '\\`')}\`)">Copy</button>
+                            </div>
+                        </details>
+                    `).join('')}
+                </div>
+
+                <div class="card">
+                    <h3>Checklists</h3>
+                    ${Object.entries(DATA.checklists || {}).map(([key, items]) => 
+                        items?.length > 0 ? `
+                            <h4 class="mt-2">${key.charAt(0).toUpperCase() + key.slice(1)}</h4>
+                            <ul>
+                                ${items.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        ` : ''
+                    ).join('')}
+                </div>
+
+                <div class="card">
+                    <a href="${CONFIG.repo_url}" target="_blank" class="btn">View on GitHub →</a>
+                </div>
+            `;
+        }
+
+        function renderDefinitions(container) {
+            const definitions = DATA.definitions || [];
+            container.innerHTML = `
+                <h1>AI Literacy Glossary</h1>
+                <p class="text-muted mb-2">Quick reference for educators exploring the workshop vocabulary.</p>
+                <div class="grid grid-2">
+                    ${definitions.map(def => `
+                        <div class="card">
+                            <h3>${def.term}</h3>
+                            <p>${def.definition}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderControl(container) {
+            container.innerHTML = `
+                <h1>Control Panel</h1>
+                
+                ${CONFIG.feature_flags?.control_commit_ui ? `
+                    <div class="card" style="background: #fef3c7; border-color: #f59e0b;">
+                        <strong>⚠️ GitHub Commit UI is enabled</strong> - Never share tokens!
+                    </div>
+                ` : ''}
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('editor')">Editor</button>
+                    <button class="tab" onclick="switchTab('patch')">JSON Patch</button>
+                    <button class="tab" onclick="switchTab('prompts')">Prompt Builder</button>
+                    <button class="tab" onclick="switchTab('settings')">Settings</button>
+                </div>
+
+                <!-- Editor Tab -->
+                <div id="tab-editor" class="tab-content active">
+                    <div class="control-section">
+                        <h3>Edit Data Files</h3>
+                        <div class="flex mb-2">
+                            <button class="btn" onclick="loadFile('config')">Load Config</button>
+                            <button class="btn" onclick="loadFile('data')">Load Data</button>
+                            <button class="btn" onclick="loadFile('prompts')">Load Prompts</button>
+                        </div>
+                        
+                        <select id="fileSelector" onchange="selectFile()" class="mb-2">
+                            <option value="config">site.config.json</option>
+                            <option value="data" selected>site.data.json</option>
+                            <option value="prompts">site.prompts.json</option>
+                        </select>
+
+                        <div class="json-editor">
+                            <textarea id="jsonEditor" oninput="validateEditor()"></textarea>
+                            <div id="validationStatus" class="mt-1"></div>
+                        </div>
+
+                        <div class="flex mt-2">
+                            <button class="btn" onclick="prettyPrint()">Pretty Print</button>
+                            <button class="btn" onclick="validateEditor()">Validate</button>
+                            <button class="btn btn-success" onclick="applyChanges()">Apply Locally</button>
+                            <button class="btn" onclick="downloadCurrent()">Download</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JSON Patch Tab -->
+                <div id="tab-patch" class="tab-content">
+                    <div class="control-section">
+                        <h3>Apply JSON Patch</h3>
+                        <p class="text-muted">Paste LLM-generated patch with ID-aware paths</p>
+                        
+                        <textarea id="patchInput" placeholder='{"file": "site.data.json", "ops": [...]}'></textarea>
+                        
+                        <div class="flex mt-2">
+                            <button class="btn" onclick="previewPatch()">Preview Changes</button>
+                            <button class="btn btn-success" onclick="applyPatch()">Apply Patch</button>
+                        </div>
+
+                        <div id="patchPreview" class="diff-preview hidden mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Prompt Builder Tab -->
+                <div id="tab-prompts" class="tab-content">
+                    <div class="control-section">
+                        <h3>Prompt Builder</h3>
+                        <p class="text-muted">Generate prompts for common updates</p>
+                        
+                        <div class="form-group">
+                            <label>Update Type</label>
+                            <select id="promptType" onchange="updatePromptForm()">
+                                <option value="add_agenda">Add Agenda Item</option>
+                                <option value="replace_goal">Replace Goal</option>
+                                <option value="add_faq">Add FAQ</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+
+                        <div id="promptForm"></div>
+
+                        <button class="btn mt-2" onclick="generatePrompt()">Generate Prompt</button>
+                        
+                        <div id="generatedPrompt" class="mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="tab-settings" class="tab-content">
+                    <div class="control-section">
+                        <h3>Environment Settings</h3>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="devModeToggle" onchange="toggleDevMode()">
+                                Dev Mode
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Data URL Override</label>
+                            <input type="text" id="dataUrlOverride" placeholder="site.data.json">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Config URL Override</label>
+                            <input type="text" id="configUrlOverride" placeholder="site.config.json">
+                        </div>
+
+                        <div class="flex mt-3">
+                            <button class="btn" onclick="saveSettings()">Save Settings</button>
+                            <button class="btn btn-danger" onclick="clearOverrides()">Clear All Overrides</button>
+                        </div>
+
+                        ${CONFIG.feature_flags?.control_commit_ui ? `
+                            <div class="card mt-3" style="border-color: var(--warning);">
+                                <h4>GitHub Commit (Optional)</h4>
+                                <p class="text-muted">Enter a Personal Access Token (never saved)</p>
+                                <input type="password" id="githubToken" placeholder="ghp_...">
+                                <button class="btn btn-success mt-2" onclick="commitChanges()">Commit to GitHub</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            // Load current file into editor
+            selectFile();
+            
+            // Update dev mode toggle
+            qs('#devModeToggle').checked = devMode;
+        }
+
+        // ===== CONTROL PANEL FUNCTIONS =====
+        function switchTab(tabName) {
+            qsa('.tab').forEach(t => t.classList.remove('active'));
+            qsa('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            qs(`#tab-${tabName}`).classList.add('active');
+        }
+
+        function selectFile() {
+            const selector = qs('#fileSelector');
+            const editor = qs('#jsonEditor');
+            if (!selector || !editor) return;
+
+            const file = selector.value;
+            let content = {};
+
+            switch (file) {
+                case 'config':
+                    content = CONFIG;
+                    break;
+                case 'data':
+                    content = DATA;
+                    break;
+                case 'prompts':
+                    content = PROMPTS;
+                    break;
+            }
+
+            editor.value = prettyJSON(content);
+            validateEditor();
+        }
+
+        function loadFile(type) {
+            selectFile(); // This will load the current state
+        }
+
+        function validateEditor() {
+            const editor = qs('#jsonEditor');
+            const status = qs('#validationStatus');
+            if (!editor || !status) return;
+
+            const result = validateJSON(editor.value);
+            
+            if (result.valid) {
+                editor.classList.remove('json-invalid');
+                editor.classList.add('json-valid');
+                status.innerHTML = '<span style="color: var(--success);">✓ Valid JSON</span>';
+            } else {
+                editor.classList.add('json-invalid');
+                editor.classList.remove('json-valid');
+                status.innerHTML = `<span style="color: var(--danger);">✗ ${result.error}</span>`;
+            }
+
+            return result.valid;
+        }
+
+        function prettyPrint() {
+            const editor = qs('#jsonEditor');
+            if (!editor) return;
+
+            try {
+                const obj = JSON.parse(editor.value);
+                editor.value = prettyJSON(obj);
+                validateEditor();
+            } catch (e) {
+                alert('Invalid JSON: ' + e.message);
+            }
+        }
+
+        function applyChanges() {
+            const editor = qs('#jsonEditor');
+            const selector = qs('#fileSelector');
+            if (!editor || !selector) return;
+
+            if (!validateEditor()) {
+                alert('Please fix JSON errors first');
+                return;
+            }
+
+            try {
+                const obj = JSON.parse(editor.value);
+                const file = selector.value;
+
+                switch (file) {
+                    case 'config':
+                        CONFIG = obj;
+                        saveLocal('config_override', obj);
+                        break;
+                    case 'data':
+                        DATA = obj;
+                        saveLocal('data_override', obj);
+                        break;
+                    case 'prompts':
+                        PROMPTS = obj;
+                        saveLocal('prompts_override', obj);
+                        break;
+                }
+
+                alert('Changes applied locally!');
+                render(); // Re-render current view
+            } catch (e) {
+                alert('Error applying changes: ' + e.message);
+            }
+        }
+
+        function downloadCurrent() {
+            const selector = qs('#fileSelector');
+            const editor = qs('#jsonEditor');
+            if (!selector || !editor) return;
+
+            if (!validateEditor()) {
+                alert('Please fix JSON errors first');
+                return;
+            }
+
+            try {
+                const obj = JSON.parse(editor.value);
+                const filename = `site.${selector.value}.json`;
+                downloadJSON(obj, filename);
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function previewPatch() {
+            const input = qs('#patchInput');
+            const preview = qs('#patchPreview');
+            if (!input || !preview) return;
+
+            try {
+                const patch = JSON.parse(input.value);
+                const file = patch.file || 'site.data.json';
+                let target = file.includes('config') ? CONFIG : 
+                           file.includes('prompts') ? PROMPTS : DATA;
+
+                const before = prettyJSON(target);
+                const after = applyJsonPatch(target, patch.ops);
+                const afterStr = prettyJSON(after);
+
+                preview.innerHTML = `
+                    <h4>Preview Changes to ${file}</h4>
+                    <div style="max-height: 400px; overflow: auto;">
+                        <strong>After applying patch:</strong>
+                        <pre>${afterStr}</pre>
+                    </div>
+                `;
+                preview.classList.remove('hidden');
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function applyPatch() {
+            const input = qs('#patchInput');
+            if (!input) return;
+
+            try {
+                const patch = JSON.parse(input.value);
+                const file = patch.file || 'site.data.json';
+                
+                if (file.includes('config')) {
+                    CONFIG = applyJsonPatch(CONFIG, patch.ops);
+                    saveLocal('config_override', CONFIG);
+                } else if (file.includes('prompts')) {
+                    PROMPTS = applyJsonPatch(PROMPTS, patch.ops);
+                    saveLocal('prompts_override', PROMPTS);
+                } else {
+                    DATA = applyJsonPatch(DATA, patch.ops);
+                    saveLocal('data_override', DATA);
+                }
+
+                alert('Patch applied successfully!');
+                render();
+            } catch (e) {
+                alert('Error applying patch: ' + e.message);
+            }
+        }
+
+        function updatePromptForm() {
+            const type = qs('#promptType').value;
+            const form = qs('#promptForm');
+            if (!form) return;
+
+            switch (type) {
+                case 'add_agenda':
+                    form.innerHTML = `
+                        <div class="form-group">
+                            <label>Week ID</label>
+                            <select id="weekId">
+                                ${(DATA.sessions || []).map(s => 
+                                    `<option value="${s.id}">${s.id}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>New Agenda Item</label>
+                            <input type="text" id="agendaItem" placeholder="Enter agenda item">
+                        </div>
+                    `;
+                    break;
+                case 'replace_goal':
+                    form.innerHTML = `
+                        <div class="form-group">
+                            <label>Week ID</label>
+                            <select id="weekId">
+                                ${(DATA.sessions || []).map(s => 
+                                    `<option value="${s.id}">${s.id}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Goal Number (1-based)</label>
+                            <input type="number" id="goalNum" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>New Goal Text</label>
+                            <input type="text" id="goalText" placeholder="Enter new goal">
+                        </div>
+                    `;
+                    break;
+                case 'add_faq':
+                    form.innerHTML = `
+                        <div class="form-group">
+                            <label>Week ID</label>
+                            <select id="weekId">
+                                ${Object.keys(DATA.faq_by_week || {}).map(w => 
+                                    `<option value="${w}">${w}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Question</label>
+                            <input type="text" id="faqQ" placeholder="Enter question">
+                        </div>
+                        <div class="form-group">
+                            <label>Answer</label>
+                            <textarea id="faqA" placeholder="Enter answer"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'custom':
+                    form.innerHTML = `
+                        <div class="form-group">
+                            <label>Custom Request</label>
+                            <textarea id="customRequest" placeholder="Describe your change..."></textarea>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        function generatePrompt() {
+            const type = qs('#promptType').value;
+            const output = qs('#generatedPrompt');
+            if (!output) return;
+
+            let prompt = '';
+            let patch = {};
+
+            switch (type) {
+                case 'add_agenda':
+                    const weekId = qs('#weekId')?.value;
+                    const item = qs('#agendaItem')?.value;
+                    
+                    prompt = `Use JSON_PATCH_ID_AWARE format.
+Add agenda item to ${weekId}: "${item}"
+Output ONLY the JSON patch object.`;
+                    
+                    patch = {
+                        file: "site.data.json",
+                        ops: [{
+                            op: "add",
+                            path_by_id: `sessions[id=${weekId}]/agenda/-`,
+                            value: item
+                        }]
+                    };
+                    break;
+
+                case 'replace_goal':
+                    const weekId2 = qs('#weekId')?.value;
+                    const goalNum = qs('#goalNum')?.value;
+                    const goalText = qs('#goalText')?.value;
+                    
+                    prompt = `Use JSON_PATCH_ID_AWARE format.
+Replace goal #${goalNum} in ${weekId2} with: "${goalText}"`;
+                    
+                    patch = {
+                        file: "site.data.json",
+                        ops: [{
+                            op: "replace",
+                            path_by_id: `sessions[id=${weekId2}]/goals/${parseInt(goalNum) - 1}`,
+                            value: goalText
+                        }]
+                    };
+                    break;
+
+                case 'add_faq':
+                    const weekId3 = qs('#weekId')?.value;
+                    const q = qs('#faqQ')?.value;
+                    const a = qs('#faqA')?.value;
+                    
+                    prompt = `Add FAQ to ${weekId3}:
+Q: "${q}"
+A: "${a}"`;
+                    
+                    patch = {
+                        file: "site.data.json",
+                        ops: [{
+                            op: "add",
+                            path_by_id: `faq_by_week[${weekId3}]/-`,
+                            value: { q, a }
+                        }]
+                    };
+                    break;
+
+                case 'custom':
+                    const custom = qs('#customRequest')?.value;
+                    prompt = `Use JSON_PATCH_ID_AWARE format.\n${custom}`;
+                    break;
+            }
+
+            output.innerHTML = `
+                <h4>LLM Prompt:</h4>
+                <textarea readonly style="height: 150px;">${prompt}</textarea>
+                <button class="btn mt-2" onclick="copyToClipboard(\`${prompt.replace(/`/g, '\\`')}\`)">Copy Prompt</button>
+                
+                ${patch.file ? `
+                    <h4 class="mt-3">Expected Patch Format:</h4>
+                    <textarea readonly style="height: 150px;">${prettyJSON(patch)}</textarea>
+                    <button class="btn mt-2" onclick="copyToClipboard(\`${prettyJSON(patch).replace(/`/g, '\\`')}\`)">Copy Patch</button>
+                ` : ''}
+            `;
+        }
+
+        function toggleDevMode() {
+            devMode = qs('#devModeToggle').checked;
+            saveLocal('dev_mode', devMode);
+            updateDevBanner();
+            render();
+        }
+
+        function saveSettings() {
+            const dataUrl = qs('#dataUrlOverride').value;
+            const configUrl = qs('#configUrlOverride').value;
+            
+            if (dataUrl) saveLocal('data_url_override', dataUrl);
+            if (configUrl) saveLocal('config_url_override', configUrl);
+            
+            alert('Settings saved! Reload page to apply.');
+        }
+
+        function clearOverrides() {
+            if (!confirm('Clear all local overrides and reload?')) return;
+            
+            localStorage.removeItem('config_override');
+            localStorage.removeItem('data_override');
+            localStorage.removeItem('prompts_override');
+            localStorage.removeItem('data_url_override');
+            localStorage.removeItem('config_url_override');
+            localStorage.removeItem('dev_mode');
+            
+            location.reload();
+        }
+
+        async function commitChanges() {
+            const token = qs('#githubToken')?.value;
+            if (!token) {
+                alert('Please enter a GitHub token');
+                return;
+            }
+
+            const selector = qs('#fileSelector').value;
+            const editor = qs('#jsonEditor');
+            
+            if (!validateEditor()) {
+                alert('Please fix JSON errors first');
+                return;
+            }
+
+            try {
+                const content = JSON.parse(editor.value);
+                const path = selector === 'config' ? CONFIG.github.config_path :
+                           selector === 'prompts' ? CONFIG.github.prompts_path :
+                           CONFIG.github.data_path;
+
+                // Get current file SHA
+                const getUrl = `https://api.github.com/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}`;
+                const getResp = await fetch(getUrl, {
+                    headers: {
+                        'Authorization': `token ${token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+
+                let sha = '';
+                if (getResp.ok) {
+                    const current = await getResp.json();
+                    sha = current.sha;
+                }
+
+                // Update file
+                const putUrl = getUrl;
+                const putResp = await fetch(putUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    },
+                    body: JSON.stringify({
+                        message: `Update ${path} via Control Panel`,
+                        content: btoa(prettyJSON(content)),
+                        sha: sha || undefined,
+                        branch: CONFIG.github.branch
+                    })
+                });
+
+                if (putResp.ok) {
+                    alert('Successfully committed to GitHub!');
+                } else {
+                    const error = await putResp.text();
+                    alert('GitHub commit failed: ' + error);
+                }
+            } catch (e) {
+                alert('Error committing: ' + e.message);
+            }
+        }
+
+        // ===== SLIDE FUNCTIONS =====
+        function prevSlide() {
+            slideIndex = Math.max(0, slideIndex - 1);
+            renderSlides(qs('#content'));
+        }
+
+        function nextSlide() {
+            slideIndex = Math.min(DATA.sessions.length - 1, slideIndex + 1);
+            renderSlides(qs('#content'));
+        }
+
+        function toggleFullscreen() {
+            const container = qs('#slideContainer');
+            if (container) {
+                container.classList.toggle('fullscreen');
+            }
+        }
+
+        // ===== INITIALIZATION =====
+        function updateDevBanner() {
+            const banner = qs('#devBanner');
+            if (banner) {
+                banner.classList.toggle('hidden', !devMode && !CONFIG.dev_mode);
+            }
+        }
+
+        // Theme management
+        function initTheme() {
+            const saved = loadLocal('theme', 'light');
+            document.documentElement.setAttribute('data-theme', saved);
+            updateThemeToggle();
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            saveLocal('theme', next);
+            updateThemeToggle();
+        }
+
+        function updateThemeToggle() {
+            const toggle = qs('#themeToggle');
+            if (toggle) {
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                toggle.textContent = isDark ? '☀️' : '🌙';
+            }
+        }
+
+        // Keyboard shortcuts
+        function initKeyboard() {
+            document.addEventListener('keydown', (e) => {
+                if (currentRoute === '#slides') {
+                    if (e.key === 'ArrowLeft') prevSlide();
+                    if (e.key === 'ArrowRight') nextSlide();
+                    if (e.key === 'f') toggleFullscreen();
+                }
+            });
+        }
+
+        // Main initialization
+        async function init() {
+            // Check for dev mode from URL
+            const urlParams = new URLSearchParams(location.search);
+            if (urlParams.get('dev') === '1') {
+                devMode = true;
+                saveLocal('dev_mode', true);
+            } else {
+                devMode = loadLocal('dev_mode', false);
+            }
+
+            // Load configuration
+            const configUrl = loadLocal('config_url_override') || 'site.config.json';
+            CONFIG = loadLocal('config_override') || await loadJSON(configUrl, CONFIG_DEFAULT);
+
+            // Load data
+            const dataUrl = loadLocal('data_url_override') || CONFIG.paths?.data_url || 'site.data.json';
+            DATA = loadLocal('data_override') || await loadJSON(dataUrl, DATA_DEFAULT);
+
+            // Load prompts
+            const promptsUrl = CONFIG.paths?.prompts_url || 'site.prompts.json';
+            PROMPTS = loadLocal('prompts_override') || await loadJSON(promptsUrl, PROMPTS_DEFAULT);
+
+            // Initialize UI
+            initTheme();
+            initKeyboard();
+            updateDevBanner();
+            
+            // Theme toggle
+            on(qs('#themeToggle'), 'click', toggleTheme);
+
+            // Start routing
+            window.addEventListener('hashchange', router);
+            router();
+
+            // Initialize prompt form
+            updatePromptForm();
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
